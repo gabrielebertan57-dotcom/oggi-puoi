@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Oggi puoi — i tuoi soldi, giorno per giorno</title>
+  <meta name="description" content="Oggi puoi: gestisci le spese partendo dal tuo stipendio e scopri quanto puoi spendere oggi." />
+  <meta name="theme-color" content="#2f6b4f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Oggi puoi" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%232f6b4f'/><circle cx='32' cy='32' r='15' fill='none' stroke='%23fff8ec' stroke-width='7'/><circle cx='32' cy='32' r='4' fill='%23e8a15c'/></svg>" />
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">O</span>
+        <div>
+          <h1>Oggi puoi</h1>
+          <p class="tagline">I tuoi soldi, giorno per giorno.</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="card hero" aria-live="polite">
+      <p class="label">Oggi puoi spendere</p>
+      <p class="hero-amount" id="heroAmount">—</p>
+      <p class="hero-sub" id="heroSub"></p>
+      <div class="bar" aria-hidden="true"><div class="bar-fill" id="barFill"></div></div>
+      <p class="hero-note" id="heroNote" hidden></p>
+    </section>
+
+    <section class="card" id="setupCard" hidden>
+      <h2>Partiamo dallo stipendio</h2>
+      <p class="hint">Quanto ti arriva in banca ogni mese, al netto delle tasse?</p>
+      <form id="setupForm" autocomplete="off">
+        <label class="field">
+          <span>Stipendio netto mensile</span>
+          <div class="amount-wrap">
+            <input type="text" id="setupSalary" inputmode="decimal" placeholder="0,00" required />
+            <span class="eur">€</span>
+          </div>
+        </label>
+        <p class="form-error" id="setupError" hidden></p>
+        <button type="submit" class="btn primary">Inizia</button>
+      </form>
+    </section>
+
+    <section class="card summary">
+      <h2>Questo mese</h2>
+      <dl class="rows">
+        <div class="row"><dt>Stipendio</dt><dd id="sumSalary">—</dd></div>
+        <div class="row"><dt>Spese fisse</dt><dd id="sumFixed">—</dd></div>
+        <div class="row"><dt>Spese del mese</dt><dd id="sumSpent">—</dd></div>
+        <div class="row"><dt>Messo da parte</dt><dd id="sumSaved">—</dd></div>
+        <div class="row total"><dt>Ti resta</dt><dd id="sumLeft">—</dd></div>
+      </dl>
+    </section>
+
+    <section class="card" id="addCard">
+      <h2>Aggiungi una spesa</h2>
+      <form id="expenseForm" autocomplete="off">
+        <label class="field">
+          <span>Per cosa?</span>
+          <input type="text" id="desc" name="desc" maxlength="60" placeholder="Es. Spesa al supermercato" required />
+        </label>
+        <label class="field">
+          <span>Quanto?</span>
+          <div class="amount-wrap">
+            <input type="text" id="amount" name="amount" inputmode="decimal" placeholder="0,00" required />
+            <span class="eur">€</span>
+          </div>
+        </label>
+        <p class="form-error" id="formError" hidden></p>
+        <button type="submit" class="btn primary">Aggiungi spesa</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="row-head">
+        <h2>Spese del mese</h2>
+        <div class="totals" id="monthTotal"></div>
+      </div>
+      <ul class="expenses" id="expenseList"></ul>
+      <p class="empty" id="emptyExpenses">Ancora nessuna spesa questo mese. Aggiungi la prima qui sopra.</p>
+    </section>
+
+    <section class="card">
+      <div class="row-head">
+        <h2>Obiettivi del mese</h2>
+        <div class="totals" id="goalsTotal"></div>
+      </div>
+      <p class="hint">Quanto vuoi mettere da parte? I soldi messi da parte escono dal "puoi spendere".</p>
+      <ul class="goals" id="goalsList"></ul>
+      <p class="empty" id="emptyGoals">Nessun obiettivo, per ora. Per esempio: "Mettere da parte" 150 €.</p>
+      <form id="goalForm" class="goal-form" autocomplete="off">
+        <input type="text" id="goalName" maxlength="40" placeholder="Es. Mettere da parte" aria-label="Nome dell'obiettivo" required />
+        <div class="goal-amount">
+          <input type="text" id="goalTarget" inputmode="decimal" placeholder="150,00" aria-label="Importo da mettere da parte" required />
+          <span class="eur">€</span>
+        </div>
+        <button type="submit" class="btn small" aria-label="Aggiungi obiettivo">+</button>
+      </form>
+      <p class="form-error" id="goalError" hidden></p>
+    </section>
+
+    <section class="card">
+      <div class="row-head">
+        <h2>Spese fisse</h2>
+        <div class="totals" id="fixedTotal"></div>
+      </div>
+      <p class="hint">Affitto, bollette, abbonamenti. Si ripetono ogni mese.</p>
+      <ul class="expenses" id="fixedList"></ul>
+      <p class="empty" id="emptyFixed">Nessuna spesa fissa, per ora.</p>
+      <form id="fixedForm" class="fixed-form" autocomplete="off">
+        <input type="text" id="fixedName" maxlength="40" placeholder="Es. Affitto" aria-label="Nome della spesa fissa" required />
+        <div class="fixed-amount">
+          <input type="text" id="fixedAmount" inputmode="decimal" placeholder="0,00" aria-label="Importo della spesa fissa" required />
+          <span class="eur">€</span>
+        </div>
+        <button type="submit" class="btn small" aria-label="Aggiungi spesa fissa">+</button>
+      </form>
+      <p class="form-error" id="fixedError" hidden></p>
+    </section>
+
+    <details class="card settings">
+      <summary>Stipendio</summary>
+      <div class="names">
+        <label class="field">
+          <span>Stipendio netto mensile</span>
+          <div class="amount-wrap">
+            <input type="text" id="salaryInput" inputmode="decimal" placeholder="0,00" />
+            <span class="eur">€</span>
+          </div>
+        </label>
+      </div>
+      <p class="hint">A inizio mese si azzerano le spese e il denaro messo da parte. Le spese fisse e gli obiettivi restano.</p>
+    </details>
+
+    <footer class="foot">
+      Prototipo — funziona anche senza internet. I dati restano solo su questo dispositivo.
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
